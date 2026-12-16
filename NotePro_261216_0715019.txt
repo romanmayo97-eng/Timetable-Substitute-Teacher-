@@ -1,0 +1,137 @@
+15 Dec, 12:21
+
+
+# School Timetable Substitute Teacher Assignment Tool
+# Name: Muhammad Roman | Roll: SU92-BSCBM-F26-257 | BSCBM-1E
+# Superior University - Generative AI Term Project
+
+import tkinter as tk
+from tkinter import ttk, messagebox
+
+# 1. TEACHERS DATA - Tumhare Real Teachers
+teachers = {
+ "Sir Rohail Shahzad": {"subject": "ICT Theory", "busy": ["Mon-P1", "Tue-P3"]},
+ "Sir Zulfikal Khan": {"subject": "Cyber Security", "busy": ["Mon-P3", "Tue-P5"]},
+ "Sir Saad Farooq": {"subject": "ICT LAB", "busy": ["Tue-P1"]},
+ "Sir Tahyab Khushi": {"subject": "AI", "busy": ["Mon-P5"]},
+ "Mis Sumaira Hamid": {"subject": "Applied Physics", "busy": ["Mon-P2", "Tue-P4"]},
+ "Mis Sanya Abdullah": {"subject": "Character Leadership", "busy": ["Tue-P2"]},
+ "Mis Fatima Akbar": {"subject": "Function English", "busy": ["Mon-P4"]},
+}
+
+class SubstituteApp:
+ def __init__(self, root):
+ self.root = root
+ self.root.title("Substitute Teacher Assignment Tool - Muhammad Roman")
+ self.root.geometry("850x620")
+ self.root.configure(bg="#F2F4F7")
+
+ # Header
+ tk.Label(root, text="SCHOOL TIMETABLE - SUBSTITUTE TEACHER TOOL",
+ font=("Arial", 14, "bold"), bg="#1A3A5F", fg="white", pady=15).pack(fill="x")
+ tk.Label(root, text="Muhammad Roman | SU92-BSCBM-F26-257 | BSCBM-1E | Superior University",
+ font=("Arial", 10), bg="#1A3A5F", fg="#D0E2FF").pack(fill="x")
+
+ main = tk.Frame(root, bg="#F2F4F7")
+ main.pack(pady=15, padx=15, fill="x")
+
+ # BOX 1 - Absent Teacher
+ f1 = tk.LabelFrame(main, text="1. Absent Teacher", font=("Arial", 11, "bold"), bg="white", padx=10, pady=10)
+ f1.grid(row=0, column=0, padx=8, sticky="nsew")
+
+ tk.Label(f1, text="Absent Teacher:", bg="white").pack(anchor="w")
+ self.absent_combo = ttk.Combobox(f1, values=list(teachers.keys()), width=24, state="readonly")
+ self.absent_combo.pack(pady=5)
+ self.absent_combo.set("Sir Rohail Shahzad")
+
+ tk.Label(f1, text="Day:", bg="white").pack(anchor="w")
+ self.day_combo = ttk.Combobox(f1, values=["Mon", "Tue", "Wed", "Thu", "Fri"], width=24, state="readonly")
+ self.day_combo.pack(pady=5)
+ self.day_combo.set("Mon")
+
+ tk.Label(f1, text="Period:", bg="white").pack(anchor="w")
+ self.period_combo = ttk.Combobox(f1, values=["P1", "P2", "P3", "P4", "P5"], width=24, state="readonly")
+ self.period_combo.pack(pady=5)
+ self.period_combo.set("P1")
+
+ # BOX 2 - Free Teachers
+ f2 = tk.LabelFrame(main, text="2. Free Teachers", font=("Arial", 11, "bold"), bg="white", padx=10, pady=10)
+ f2.grid(row=0, column=1, padx=8, sticky="nsew")
+
+ self.free_list = tk.Listbox(f2, width=34, height=8, font=("Arial", 10))
+ self.free_list.pack(pady=5)
+ tk.Button(f2, text="Find Substitute", bg="#1A3A5F", fg="white",
+ font=("Arial", 10, "bold"), command=self.find_substitute).pack(fill="x", pady=5)
+
+ # BOX 3 - Assign
+ f3 = tk.LabelFrame(main, text="3. Assign", font=("Arial", 11, "bold"), bg="white", padx=10, pady=10)
+ f3.grid(row=0, column=2, padx=8, sticky="nsew")
+
+ tk.Label(f3, text="List se naam select karo\nphir neeche button dabao:", bg="white").pack(pady=12)
+ tk.Button(f3, text="Confirm Assign", bg="#2E7D32", fg="white",
+ font=("Arial", 10, "bold"), command=self.assign_teacher).pack(fill="x", pady=10)
+ tk.Button(f3, text="Clear All", bg="#E53935", fg="white",
+ command=self.clear_all).pack(fill="x")
+
+ # REPORT TABLE
+ tk.Label(root, text="Today's Substitute Report", font=("Arial", 12, "bold"),
+ bg="#F2F4F7", fg="#1A3A5F").pack(anchor="w", padx=20)
+
+ cols = ("Absent", "Day", "Period", "Substitute", "Subject")
+ self.tree = ttk.Treeview(root, columns=cols, show="headings", height=7)
+ for c in cols:
+ self.tree.heading(c, text=c)
+ self.tree.column(c, width=150)
+ self.tree.pack(padx=20, fill="x")
+
+ tk.Label(root, text="Absent Teacher -> Day & Period -> Find Substitute -> Select Name -> Confirm Assign",
+ bg="#F2F4F7", fg="gray", font=("Arial", 9, "italic")).pack(pady=10)
+
+ self.free_teachers = []
+
+ def find_substitute(self):
+ day = self.day_combo.get()
+ period = self.period_combo.get()
+ absent = self.absent_combo.get()
+ key = f"{day}-{period}"
+
+ self.free_list.delete(0, tk.END)
+ self.free_teachers = []
+
+ for name, info in teachers.items():
+ if name == absent:
+ continue
+ if key not in info["busy"]:
+ self.free_list.insert(tk.END, f"{name} - {info['subject']}")
+ self.free_teachers.append(name)
+
+ if not self.free_teachers:
+ messagebox.showinfo("No Teacher", "Is period me koi teacher free nahi hai!")
+
+ def assign_teacher(self):
+ sel = self.free_list.curselection()
+ if not sel:
+ messagebox.showwarning("Warning", "Pehle Free Teachers list se kisi ko select karo!")
+ return
+
+ sub = self.free_teachers[sel[0]]
+ absent = self.absent_combo.get()
+ day = self.day_combo.get()
+ period = self.period_combo.get()
+ subject = teachers[sub]["subject"]
+
+ self.tree.insert("", "end", values=(absent, day, period, sub, subject))
+ # Ab wo teacher is period me busy ho gaya
+ teachers[sub]["busy"].append(f"{day}-{period}")
+ messagebox.showinfo("Assigned!", f"{sub} ko {day} ke {period} me assign kar diya!")
+ self.free_list.delete(0, tk.END)
+
+ def clear_all(self):
+ for item in self.tree.get_children():
+ self.tree.delete(item)
+ self.free_list.delete(0, tk.END)
+
+if __name__ == "__main__":
+ root = tk.Tk()
+ app = SubstituteApp(root)
+ root.mainloop()
